@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+mvpOutput.txt
+mvp.mepa
+parser.out
+parsetab.py
+.pytest_cache/
