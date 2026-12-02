@@ -1,7 +1,7 @@
 # Proposta de Trilha — Módulo 5 (Sprint 1)
 
 **Disciplina:** ECOI2219 — Compiladores  
-**Equipe:** `<PREENCHER COM OS NOMES DOS INTEGRANTES>`  
+**Equipe:** Iago Vieira Vilela, Matheus Lucas Tavares Bueno, Pedro Fernandes Aguiar, Robson Dias Carvalho Soares  
 **Data:** 30/11/2026
 
 ---
