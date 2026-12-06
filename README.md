@@ -73,5 +73,8 @@ projeto_m5/
 └── docs/
     ├── proposta_trilha.md
     ├── arquitetura.md
-    └── especificacao_extensao.md
+    ├── especificacao_extensao.md
+    ├── resposta_revisao_pares.md
+    ├── relatorio_revisao_pares_enviado.md
+    └── roteiro_video.md
 ```
