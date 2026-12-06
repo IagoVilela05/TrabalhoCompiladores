@@ -42,7 +42,7 @@ for_cond      ::= bool | ε
 for_step      ::= assign_expr | ε
 ```
 
-Todos os laços (`for`, `while`, `do-while`) e `if`/`if-else` existentes foram preservados com **0 conflitos shift/reduce** e **0 conflitos reduce/reduce** no analisador LALR(1).
+Todos os laços (`for`, `while`, `do-while`) e `if`/`if-else` existentes foram preservados com **0 conflitos shift/reduce** e **0 conflitos reduce/reduce** no analisador LALR(1), resolvendo explicitamente o *dangling-else* via `%prec IFX` e verificando com `yacc.yacc(debug=True)`.
 
 ---
 
@@ -50,9 +50,12 @@ Todos os laços (`for`, `while`, `do-while`) e `if`/`if-else` existentes foram p
 
 1. **Escopo do laço `for`:**
    - `for (` cria um novo ambiente `Env` filho do escopo atual (identificado como `for@L<linha>`).
-   - Se `for_init` declara uma variável (`for (int i = 0; ...)`), `i` pertence exclusivamente ao escopo do `for` e é visível em `for_init`, `for_cond`, `for_step` e no corpo `stmt`.
+   - Se `for_init` declara uma variável com inicializador (`for (int i = expr; ...)`), a expressão `expr` é avaliada **antes** da inserção de `i` na tabela de símbolos do `for`:
+     - Permite sombreamento seguro de variável externa (`for (int i = i; ...)` lê o `i` externo).
+     - Rejeita auto-referência sem variável externa (`for (int i = i + 1; ...)` gera `erro semântico: variável não declarada i`).
+   - A inicialização direta no cabeçalho do `for` exige **tipo escalar** (`int`, `float`, `char`, `bool` ou ponteiro); tentar inicializar `Array` ou `Record` gera erro semântico.
+   - Após a inicialização, `i` pertence exclusivamente ao escopo do `for` e é visível em `for_cond`, `for_step` e no corpo `stmt`.
    - Ao sair do laço, o escopo do `for` é encerrado e `i` deixa de existir: referenciar `i` após o `for` gera `erro semântico: variável não declarada i`.
-   - Redeclarar no `for_init` um identificador já declarado no mesmo cabeçalho gera erro de variável redeclarada; sombrear variável de escopo externo é permitido pelas regras de `Env`.
 2. **Condição do `for`:**
    - Quando presente (`for_cond`), deve possuir tipo `bool`; caso contrário gera `erro semântico: a expressão do for não tem valor booleano (recebeu <tipo>)`.
    - Quando omitida (`for (;;)`), equivale semanticamente a `true`.
@@ -60,6 +63,7 @@ Todos os laços (`for`, `while`, `do-while`) e `if`/`if-else` existentes foram p
    - Só é válido dentro de `for`, `while` ou `do-while`. Fora de um laço gera `linha <n>: erro semântico: continue fora de um laço`.
 4. **Atribuição composta (`+=`, `-=`, `*=`, `/=`):**
    - Exige que tanto o l-value `loc` quanto o lado direito `bool` sejam de tipos numéricos (`int`, `float` ou `char`); caso contrário gera `erro semântico: tipos <t1> e <t2> são incompatíveis`.
+   - Não permite estreitamento implícito (*narrowing*) de `float` para `int`/`char` (ex.: `int x; x += 2.5;` gera erro semântico de estreitamento).
 
 ---
 

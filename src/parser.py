@@ -1,6 +1,7 @@
 """Analisador sintatico LALR(1), semantico e gerador de codigo MVP para uC (Trilha A)."""
 
 from dataclasses import dataclass
+import sys
 import ply.yacc as yacc
 
 from .codegen import CodeGenerator
@@ -19,6 +20,7 @@ from .types_sym import (
     build_array,
     err,
     is_numeric,
+    max_type,
 )
 
 _ACTIVE_CTX = None
@@ -77,6 +79,7 @@ def _logic_check(ctx, p, instr, op):
 
 
 start = "program"
+precedence = (("nonassoc", "IFX"), ("nonassoc", "ELSE"))
 
 
 def p_program_init(p):
@@ -359,6 +362,11 @@ def p_assign_expr(p):
     else:
         if not (is_numeric(loc["type"]) and is_numeric(tipo_exp)):
             err(f"linha {assign_line}: erro semântico: tipos {loc['type']} e {tipo_exp} são incompatíveis")
+        if max_type(loc["type"], tipo_exp) is Float and loc["type"] is not Float:
+            err(
+                f"linha {assign_line}: erro semântico: "
+                f"atribuição composta {op} não permite estreitamento de {tipo_exp} para {loc['type']}"
+            )
         ctx.emit(_COMPOUND_OPS[op])
 
     if loc["indirect"]:
@@ -417,16 +425,17 @@ def p_if_head(p):
     if p[3] is not Bool:
         err(f"linha {p.lineno(1)}: erro semântico: a expressão não tem valor booleano (recebeu {p[3]})")
     idx = ctx.emit_marked("DSVF")
-    ctx.ifs.append({"falses": ctx.make_list(idx)})
+    ctx.ifs.append({"falses": ctx.make_list(idx), "line": p.lineno(1)})
 
 
 def p_stmt_if(p):
-    """stmt : if_head stmt"""
+    """stmt : if_head stmt %prec IFX"""
     ctx = p.parser.ctx
+    info = ctx.ifs.pop()
     l1 = ctx.new_label()
     ctx.emit_here(l1)
-    ctx.backpatch(ctx.ifs.pop()["falses"], l1)
-    ctx.log_rule(p.lineno(1), "stmt -> if ( bool ) stmt")
+    ctx.backpatch(info["falses"], l1)
+    ctx.log_rule(info["line"], "stmt -> if ( bool ) stmt")
 
 
 def p_if_else_head(p):
@@ -442,10 +451,11 @@ def p_if_else_head(p):
 def p_stmt_if_else(p):
     """stmt : if_else_head stmt"""
     ctx = p.parser.ctx
+    info = ctx.ifs.pop()
     l2 = ctx.new_label()
     ctx.emit_here(l2)
-    ctx.backpatch(ctx.ifs.pop()["exits"], l2)
-    ctx.log_rule(p.lineno(1), "stmt -> if ( bool ) stmt else stmt")
+    ctx.backpatch(info["exits"], l2)
+    ctx.log_rule(info["line"], "stmt -> if ( bool ) stmt else stmt")
 
 
 # --- Lacos (while, do-while, for, break, continue) ---
@@ -457,6 +467,7 @@ def p_while_start(p):
     ctx.emit_here(l1)
     ctx.loops.append({
         "kind": "while",
+        "line": 1,
         "block_depth": len(ctx.blocks),
         "begin": l1,
         "continue_target": l1,
@@ -468,6 +479,7 @@ def p_while_start(p):
 def p_while_head(p):
     """while_head : WHILE '(' while_start bool ')'"""
     ctx = p.parser.ctx
+    ctx.loops[-1]["line"] = p.lineno(1)
     if p[4] is not Bool:
         err(f"linha {p.lineno(1)}: erro semântico: a expressão não tem valor booleano (recebeu {p[4]})")
     idx = ctx.emit_marked("DSVF")
@@ -482,7 +494,7 @@ def p_stmt_while(p):
     l2 = ctx.new_label()
     ctx.emit_here(l2)
     ctx.backpatch(w["exits"], l2)
-    ctx.log_rule(p.lineno(1), "stmt -> while ( bool ) stmt")
+    ctx.log_rule(w["line"], "stmt -> while ( bool ) stmt")
 
 
 def p_do_start(p):
@@ -492,6 +504,8 @@ def p_do_start(p):
     ctx.emit_here(l1)
     ctx.loops.append({
         "kind": "do_while",
+        "line": p.lineno(1),
+        "while_line": p.lineno(1),
         "block_depth": len(ctx.blocks),
         "begin": l1,
         "continue_target": None,
@@ -504,6 +518,7 @@ def p_do_while_cond_start(p):
     """do_while_cond_start : WHILE '('"""
     ctx = p.parser.ctx
     w = ctx.loops[-1]
+    w["while_line"] = p.lineno(1)
     if w["continues"]:
         l_cond = ctx.new_label()
         ctx.emit_here(l_cond)
@@ -513,16 +528,16 @@ def p_do_while_cond_start(p):
 def p_stmt_do(p):
     """stmt : do_start stmt do_while_cond_start bool ')' ';'"""
     ctx = p.parser.ctx
-    if p[4] is not Bool:
-        err(f"linha {p.lineno(3)}: erro semântico: a expressão não tem valor booleano (recebeu {p[4]})")
     w = ctx.loops.pop()
+    if p[4] is not Bool:
+        err(f"linha {w['while_line']}: erro semântico: a expressão não tem valor booleano (recebeu {p[4]})")
     l2 = ctx.new_label()
     ctx.emit(f"DSVF {l2}")
     ctx.emit(f"DSVS {w['begin']}")
     ctx.emit_here(l2)
     if w["exits"]:
         ctx.backpatch(w["exits"], l2)
-    ctx.log_rule(p.lineno(1), "stmt -> do stmt while ( bool ) ;")
+    ctx.log_rule(w["line"], "stmt -> do stmt while ( bool ) ;")
 
 
 def p_for_open(p):
@@ -554,8 +569,12 @@ def p_for_decl_lhs(p):
     """for_decl_lhs : type ID ASSIGN"""
     ctx = p.parser.ctx
     tipo, nome, linha_id, linha_eq = p[1], p[2], p.lineno(2), p.lineno(3)
+    if isinstance(tipo, (Array, Record)):
+        err(
+            f"linha {linha_eq}: erro semântico: "
+            f"inicialização direta no for exige tipo escalar (recebeu {tipo})"
+        )
     id_ = Id(nome, tipo, ctx.offset, line=linha_id)
-    ctx.top.put(nome, id_, linha_id)
     ctx.emit(f"AMEM {tipo.width}\t; {nome} address: {ctx.offset}")
     ctx.offset += tipo.width
     p[0] = (id_, linha_eq)
@@ -568,6 +587,7 @@ def p_for_init_decl_assign(p):
     tipo_exp = p[2]
     if not assignable(id_.type, tipo_exp):
         err(f"linha {linha_eq}: erro semântico: tipos {id_.type} e {tipo_exp} são incompatíveis")
+    ctx.top.put(id_.name, id_, id_.line)
     ctx.emit(f"ARMZ 0,{id_.offset}\t; {id_.name}")
 
 
@@ -883,7 +903,11 @@ _PARSER = None
 def build_parser(debug=False):
     global _PARSER
     if _PARSER is None or debug:
-        _PARSER = yacc.yacc(debug=debug, write_tables=False)
+        _PARSER = yacc.yacc(
+            debug=debug,
+            write_tables=False,
+            errorlog=yacc.PlyLogger(sys.stderr) if debug else yacc.NullLogger(),
+        )
     return _PARSER
 
 

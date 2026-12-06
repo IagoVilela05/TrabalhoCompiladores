@@ -48,7 +48,7 @@ def check_ply_conflicts():
             "-c",
             (
                 "import sys; sys.path.insert(0, r'" + PROJECT_ROOT + "'); "
-                "from src.parser import compile_source; compile_source('{ }')"
+                "from src.parser import build_parser; build_parser(debug=True)"
             ),
         ],
         capture_output=True,
@@ -59,9 +59,9 @@ def check_ply_conflicts():
     log_text = proc.stdout + "\n" + proc.stderr
     sr = sum(int(x) for x in re.findall(r"(\d+)\s+shift/reduce\s+conflict", log_text))
     rr = sum(int(x) for x in re.findall(r"(\d+)\s+reduce/reduce\s+conflict", log_text))
-    assert sr <= 1, f"Muitos conflitos shift/reduce no PLY: {sr}\n{log_text}"
-    assert rr == 0, f"Conflitos reduce/reduce no PLY: {rr}\n{log_text}"
-    print(f"[PASS] Gramatica PLY limpa (S/R={sr}, R/R={rr})")
+    assert sr == 0, f"Conflitos shift/reduce no PLY (debug=True): {sr}\n{log_text}"
+    assert rr == 0, f"Conflitos reduce/reduce no PLY (debug=True): {rr}\n{log_text}"
+    print(f"[PASS] Gramatica PLY verificada com debug=True (S/R={sr}, R/R={rr})")
 
 
 def check_mepa_format(mepa_lines):

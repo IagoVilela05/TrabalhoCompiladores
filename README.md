@@ -51,8 +51,8 @@ python tests/run_all_tests.py
 ```
 
 Executa:
-- **Regressão do Sprint 1 (`tests/test_corpus_sprint1.py`):** 0 conflitos na gramática PLY, 13/13 programas válidos do corpus oficial, 9/9 inteiros no MEPA 5.0 oficial, 13/13 no MEPA com float, e 7/7 programas de erro rejeitados com linha e mensagem.
-- **Testes da Trilha A (`tests/test_trilha_a.py`):** 6 programas válidos novos (incluindo `demo_ordenacao_matriz.uc`), 4 programas de erro da extensão, validação de inspeção de fases (`--show-phases`) e teste de estresse de equilíbrio de pilha (50 iterações com alocação interna e `continue`).
+- **Regressão do Sprint 1 (`tests/test_corpus_sprint1.py`):** 0 conflitos S/R e R/R na gramática PLY verificados com `debug=True`, 13/13 programas válidos do corpus oficial, 9/9 inteiros no MEPA 5.0 oficial, 13/13 no MEPA com float (`CONV` suportado), e 7/7 programas de erro rejeitados com linha e mensagem.
+- **Testes da Trilha A (`tests/test_trilha_a.py`):** 6 programas válidos novos (incluindo `demo_ordenacao_matriz.uc`), 4 programas de erro da extensão, validação de inspeção de fases (`--show-phases`, sem `linha 0`), teste de estresse de equilíbrio de pilha (50 iterações com `continue`) e regressão completa dos 7 casos de borda apontados na revisão por pares.
 
 ---
 

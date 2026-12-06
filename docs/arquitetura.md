@@ -17,7 +17,7 @@ flowchart LR
 - **`src/types_sym.py`:** hierarquia de tipos (`Int`, `Float`, `Char`, `Bool`, `Array`, `Pointer`, `Record`), tabela de símbolos encadeada (`Env`) com registro ordenado `entries` e `scope_name` para exibição na fase semântica.
 - **`src/codegen.py`:** lista `code`, emissão adiada de rótulos MEPA 5.0 (`emit_here`), remendo em passagem única (`emit_marked`, `backpatch`), controle de temporários por bloco (`current_temp_offset`) e limpeza de pilha para desvios de laço (`inner_loop_usage`).
 - **`src/lexer.py`:** analisador léxico PLY com os tokens novos e correção da regex de expoente negativo (`3.14e-2`).
-- **`src/parser.py`:** gramática LALR(1) livre de conflitos (`0 shift/reduce`, `0 reduce/reduce`), compilando toda a linguagem µC base + Trilha A.
+- **`src/parser.py`:** gramática LALR(1) livre de conflitos (`0 shift/reduce`, `0 reduce/reduce` verificados com `debug=True` e `%prec IFX`), compilando toda a linguagem µC base + Trilha A.
 - **`src/cli.py`:** interface de linha de comando para inspeção das quatro fases (`--show-phases`) e execução automática no MEPA 5.0 (`--run`).
 
 ---

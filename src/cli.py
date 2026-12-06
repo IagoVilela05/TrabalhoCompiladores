@@ -22,7 +22,7 @@ MEPA_FLOAT = os.path.join(PROJECT_ROOT, "mepa", "mepa_float.py")
 
 
 def _uses_float(result):
-    return any(tok_type == "REAL" for _, tok_type, _ in result.tokens)
+    return any(tok_type in ("REAL", "FLOAT") for _, tok_type, _ in result.tokens)
 
 
 def run_in_mepa(mepa_lines, stdin_text="", use_float=False):

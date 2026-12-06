@@ -25,7 +25,7 @@ VALID_OPS = {
     'AMEM', 'DMEM',
     'CRCT', 'CRVL', 'CREN', 'CRVI',
     'ARMZ', 'ARMI',
-    'SOMA', 'SUBT', 'MULT', 'DIVI', 'INVR',
+    'SOMA', 'SUBT', 'MULT', 'DIVI', 'INVR', 'CONV',
     'CMME', 'CMMA', 'CMIG', 'CMEG', 'CMAG', 'CMDG',
     'CONJ', 'DISJ', 'NEGA',
     'DSVF', 'DSVS',
@@ -237,6 +237,13 @@ def run_mepa(program, labels, silent=False, debug=False, limit=100000, step=Fals
         elif op == 'INVR':
             a = pop()
             push(-a)
+            i += 1
+        elif op == 'CONV':
+            if s >= 1:
+                M[s] = float(M[s])
+                M[s - 1] = float(M[s - 1])
+            elif s == 0:
+                M[s] = float(M[s])
             i += 1
         elif op == 'CMME':
             b, a = pop(), pop()
