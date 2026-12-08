@@ -46,13 +46,13 @@ Pelo Adendo do Módulo 5 (Seção 5.3 e Seção 7), **todos os 4 integrantes dev
 ---
 
 ### Bloco 3 — O Antes e Identificação do Commit (`0:45–1:20`, ~35s — **Iago**)
-- **Tela:** Terminal na raiz `TrabalhoCompiladores/`. Mostrar o código-fonte `examples/demo_ordenacao_matriz.uc` rapidamente e tentar compilá-lo no compilador antigo do Lab 3 (ou explicar que `for`, `continue` e `*=` geravam erro léxico/sintático no Lab 3), depois entrar em `projeto_m5/` e rodar:
+- **Tela:** Mostrar rapidamente `examples/demo_ordenacao_matriz.uc` e tentar compilá-lo no compilador antigo do Lab 3 (ou explicar que `for`, `continue` e `*=` geravam erro léxico/sintático no Lab 3). Em seguida, rodar os comandos abaixo a partir da raiz de `TrabalhoCompiladores/`:
   ```bash
   git log -1 --format='%h %s'
   git tag -l modulo5-final
   ```
 - **Fala sugerida:**
-  > *"Aqui vemos o programa de demonstração `demo_ordenacao_matriz.uc`, que usa vetor, laço `for` com declaração local, `continue`, atribuições compostas e `break` antecipado. No compilador antigo do Módulo 4, essas construções eram rejeitadas logo no analisador léxico e sintático. Já no nosso repositório `projeto_m5`, como mostra o comando `git log -1` na tela, estamos exatamente no commit da tag `modulo5-final` que será entregue no SIGAA."*
+  > *"Aqui vemos o programa de demonstração `demo_ordenacao_matriz.uc`, que usa vetor, laço `for` com declaração local, `continue`, atribuições compostas e `break` antecipado. No compilador antigo do Módulo 4, essas construções eram rejeitadas logo no analisador léxico e sintático. No repositório `TrabalhoCompiladores`, o comando `git log -1` mostra o commit que a tag `modulo5-final` identifica para a entrega no SIGAA."*
 
 ---
 
@@ -115,8 +115,7 @@ Pelo Adendo do Módulo 5 (Seção 5.3 e Seção 7), **todos os 4 integrantes dev
 
 ## 4. Checklist Pré-Envio (`09/12/2026`, 23h59)
 
-- [ ] Criar tag final no repositório após os últimos ajustes: `git tag modulo5-final`
-- [ ] Conferir no vídeo: `git log -1 --format='%h %s'` igual ao commit da tag `modulo5-final`
+- [ ] Conferir se `git rev-parse HEAD` e `git rev-parse 'modulo5-final^{commit}'` retornam o mesmo hash que aparece no vídeo.
 - [ ] Conferir tomada única na demonstração principal (`1:20–3:45`), áudio limpo e voz dos 4 integrantes
 - [ ] Conferir duração entre **6 e 8 minutos**, resolução **1920×1080 (MP4 H.264 + AAC)** e nome `ECOI2219_M5_<equipe>.mp4`
 - [ ] Revisar legendas em português (`ECOI2219_M5_<equipe>.srt` ou embutidas)
