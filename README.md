@@ -12,7 +12,7 @@
 - **Dependência única:** `ply==3.11`
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 Não é necessário instalar o compilador Java nem nenhum interpretador externo: o interpretador oficial **MEPA 5.0** (`mepa/mepa_pt.py`) e a versão com suporte a ponto flutuante (`mepa/mepa_float.py`) já estão incluídos no repositório.
@@ -59,7 +59,7 @@ Executa:
 ## 3. Estrutura do Repositório
 
 ```text
-projeto_m5/
+TrabalhoCompiladores/
 ├── src/
 │   ├── types_sym.py          # Tipos (int, float, char, bool, Array, Pointer, Record) e Env
 │   ├── codegen.py            # CodeGenerator, backpatch em passagem única e histórico de escopos
