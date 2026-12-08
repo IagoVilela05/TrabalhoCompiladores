@@ -5,8 +5,8 @@ import sys
 
 TESTS_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(TESTS_DIR)
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+# Prioriza o pacote tests deste repositório sobre pacotes homônimos do ambiente.
+sys.path.insert(0, PROJECT_ROOT)
 
 from tests.test_corpus_sprint1 import run_suite as run_sprint1  # noqa: E402
 from tests.test_trilha_a import run_suite as run_trilha_a  # noqa: E402
