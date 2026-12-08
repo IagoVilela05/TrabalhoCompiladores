@@ -20,6 +20,11 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEPA_OFFICIAL = os.path.join(PROJECT_ROOT, "mepa", "mepa_pt.py")
 MEPA_FLOAT = os.path.join(PROJECT_ROOT, "mepa", "mepa_float.py")
 
+# Resumo que o interpretador imprime ao final ("12 instrucoes executadas"): e
+# informativo, nao e erro. O miolo da palavra fica tolerante a acentuacao para
+# que um locale inesperado no computador de quem roda nao quebre a deteccao.
+_INFO_RE = re.compile(r"^\d+\s+instru\S+es\s+executadas$")
+
 
 def _uses_float(result):
     return any(tok_type in ("REAL", "FLOAT") for _, tok_type, _ in result.tokens)
@@ -35,6 +40,11 @@ def run_in_mepa(mepa_lines, stdin_text="", use_float=False):
         tmp_path = tmp.name
 
     try:
+        # mepa_float.py reconfigura os proprios fluxos para UTF-8, mas o mepa_pt.py
+        # oficial nao: ele escreve no encoding do locale (cp1252 no Windows PT-BR).
+        # Sem forcar PYTHONIOENCODING o resumo "N instrucoes executadas" chega com
+        # bytes invalidos, deixa de casar com _INFO_RE e e tratado como erro real.
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
         proc = subprocess.run(
             [sys.executable, script, "--silent", f"--progfile={tmp_path}"],
             input=stdin_text,
@@ -43,18 +53,17 @@ def run_in_mepa(mepa_lines, stdin_text="", use_float=False):
             encoding="utf-8",
             errors="replace",
             timeout=10,
+            env=env,
         )
         stdout_lines = [ln.strip() for ln in proc.stdout.splitlines() if ln.strip()]
         stderr_lines = [ln.strip() for ln in proc.stderr.splitlines() if ln.strip()]
         if use_float:
-            info = [ln for ln in stdout_lines if "instruções executadas" in ln]
-            values = [ln for ln in stdout_lines if "instruções executadas" not in ln]
+            info = [ln for ln in stdout_lines if _INFO_RE.match(ln)]
+            values = [ln for ln in stdout_lines if not _INFO_RE.match(ln)]
             ok = proc.returncode == 0
             return ok, values, info, "\n".join(stderr_lines)
-        non_info = [
-            ln for ln in stderr_lines if not re.match(r"^\d+\s+instruções executadas$", ln)
-        ]
-        info = [ln for ln in stderr_lines if re.match(r"^\d+\s+instruções executadas$", ln)]
+        non_info = [ln for ln in stderr_lines if not _INFO_RE.match(ln)]
+        info = [ln for ln in stderr_lines if _INFO_RE.match(ln)]
         ok = (proc.returncode == 0) and (len(non_info) == 0)
         return ok, stdout_lines, info, "\n".join(non_info)
     finally:
