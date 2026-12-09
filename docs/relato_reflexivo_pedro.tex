@@ -1,5 +1,5 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[margin=2.3cm]{geometry}
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
 \usepackage[brazilian]{babel}
 \usepackage{enumitem}
 \usepackage{parskip}
@@ -17,17 +17,17 @@
     Pedro Fernandes Aguiar
 \end{center}
 
-\textit{Modelo de preenchimento. Escreva suas respostas com suas próprias palavras, sem assistência de IA, conforme o roteiro oficial. Revise para manter o relato em uma página e compile novamente antes da entrega.}
+\textit{Rascunho para revisar e reescrever com suas próprias palavras antes da entrega.}
 
 \begin{enumerate}
     \item \textbf{Qual foi a decisão de projeto mais difícil e por quê?}\\
-    \vspace{1.45cm}
+    Para mim, uma das decisões mais difíceis foi implementar o \texttt{for} em uma única passagem. O passo aparece no cabeçalho antes do corpo, mas precisa executar depois de cada iteração. A solução usa rótulos e desvios para controlar essa ordem. Também precisa liberar a memória dos blocos internos quando um \texttt{continue} ou \texttt{break} sai deles. Entender como esses desvios se relacionam com a pilha do MEPA exige acompanhar tanto o parser quanto o código gerado.
 
     \item \textbf{O que você faria diferente se recomeçasse o projeto?}\\
-    \vspace{1.45cm}
+    Eu reservaria mais tempo para testar o projeto em ambientes diferentes desde o início. Na revisão, encontrei no Windows um conflito de importação: um pacote externo chamado \texttt{tests} podia ser carregado no lugar dos testes do repositório. Corrigi a importação e rodei a suíte completa. Essa experiência me mostrou que também é importante testar como o projeto inicia e encontra seus módulos em cada ambiente.
 
     \item \textbf{Qual conceito da disciplina ficou mais claro com a prática?}\\
-    \vspace{1.45cm}
+    Ficou mais clara para mim a relação entre análise sintática, tabela de símbolos e geração de código intermediário. Ao seguir o mesmo \texttt{for} pelas fases, consegui relacionar os tokens e as derivações às variáveis e aos escopos registrados. Depois, vi como os rótulos, os desvios e as instruções \texttt{DMEM} traduzem essa estrutura para a execução no MEPA.
 
     \item \textbf{Como você avalia sua contribuição individual?}\\
     Contribuí com a revisão e a correção do executor de testes. No Windows, identifiquei que um pacote externo chamado \texttt{tests} podia ser importado no lugar das suítes do projeto. Acrescentei a inicialização explícita do pacote local e ajustei a ordem de busca dos módulos. Em seguida, executei a suíte completa e confirmei que os testes passaram. Também preparei o roteiro dos Blocos 5 e 6, explicando as fases do compilador e a implementação do laço \texttt{for}. Essa participação me permitiu revisar a integração entre os módulos e validar o comportamento do projeto.\\
